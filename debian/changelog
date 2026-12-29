@@ -1,0 +1,6 @@
+synex-virt-setup (1.2.1) stable; urgency=medium
+
+  * Migration of packaging to the standard Synex structure using debhelper.
+  * Change of maintainer to Synex Team <root@synex.ar>.
+
+ -- Synex Team <root@synex.ar>  Tue, 26 May 2026 12:00:00 -0300

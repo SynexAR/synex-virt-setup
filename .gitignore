@@ -1,0 +1,10 @@
+/debian/.debhelper/
+/debian/files
+/debian/*.substvars
+/debian/*.debhelper.log
+/debian/*.debhelper
+/debian/debhelper-build-stamp
+/debian/synex-virt-setup/
+__pycache__/
+*.pyc
+node_modules/

@@ -1,0 +1,41 @@
+Source: synex-virt-setup
+Section: metapackages
+Priority: optional
+Maintainer: Synex Team <root@synex.ar>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: https://virt-manager.org/
+
+Package: synex-virt-setup
+Architecture: all
+Depends: ${misc:Depends},
+ qemu-system-x86,
+ libvirt-daemon-system,
+ libvirt-clients,
+ bridge-utils,
+ virt-manager,
+ dnsmasq-base,
+ virtinst,
+ qemu-system-modules-spice,
+ ovmf,
+ qemu-utils,
+ gir1.2-spiceclientgtk-3.0,
+ spice-client-gtk
+Suggests: virt-viewer
+Description: Meta-package for virtualization with QEMU/KVM and virt-manager
+ This meta-package installs all components required to create and manage
+ virtual machines using virt-manager, providing a complete ready-to-use
+ virtualization environment.
+ .
+ The following components are included:
+  - QEMU/KVM with hardware acceleration
+  - libvirt for centralized VM management
+  - virt-manager for an intuitive graphical interface
+  - bridge-utils for advanced networking
+  - dnsmasq-base for NAT networking
+  - OVMF for UEFI firmware support
+  - qemu-utils and virtinst for additional tools and VM creation
+ .
+ The package also ensures proper user group membership and service
+ configuration, so that the system is ready to start creating
+ virtual machines immediately.

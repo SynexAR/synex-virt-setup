@@ -1,0 +1,62 @@
+#!/bin/sh
+set -e
+
+# Automatically added by dh_installdeb
+# (mantener este marcador si usás debhelper)
+#DEBHELPER#
+
+# --- Detectar candidato de usuario "humano" (UID >= 1000) ---
+# Si hay exactamente uno, lo usamos; si hay más de uno, no adivinamos.
+detect_single_human_user() {
+    # Lista de usuarios con UID >= 1000 (excluye nobody)
+    HUMAN_USERS="$(getent passwd | awk -F: '$3 >= 1000 && $1 != "nobody" {print $1}')"
+    COUNT="$(printf '%s\n' "$HUMAN_USERS" | sed '/^$/d' | wc -l)"
+
+    if [ "$COUNT" -eq 1 ]; then
+        printf '%s' "$HUMAN_USERS" | sed '/^$/d'
+        return 0
+    fi
+
+    return 1
+}
+
+USER_TO_ADD=""
+if USER_TO_ADD="$(detect_single_human_user)"; then
+    :
+else
+    # Intento adicional: si systemd está activo, tomar usuario de sesión
+    if command -v loginctl >/dev/null 2>&1; then
+        # toma el primer usuario logueado distinto de root
+        USER_TO_ADD="$(loginctl list-users 2>/dev/null | awk 'NR>1 && $2!="root"{print $2}' | head -n1)"
+    fi
+fi
+
+# --- Agregar a grupos libvirt y kvm si corresponde ---
+if [ -n "$USER_TO_ADD" ] && [ "$USER_TO_ADD" != "root" ]; then
+    if getent group libvirt >/dev/null 2>&1; then
+        adduser --quiet "$USER_TO_ADD" libvirt || true
+    fi
+    if getent group kvm >/dev/null 2>&1; then
+        adduser --quiet "$USER_TO_ADD" kvm || true
+    fi
+    echo "User '$USER_TO_ADD' added to groups: libvirt kvm"
+else
+    echo "No single non-root human user detected; skipped auto-adding to libvirt/kvm."
+    echo "If needed, run:  sudo adduser <your-user> libvirt && sudo adduser <your-user> kvm"
+fi
+
+# --- Iniciar libvirtd si está instalado (habilitar lo hace el propio paquete) ---
+if [ -x /bin/systemctl ] || [ -x /usr/bin/systemctl ]; then
+    # Usar helper de Debian si existe
+    if command -v deb-systemd-invoke >/dev/null 2>&1; then
+        deb-systemd-invoke start libvirtd.service >/dev/null 2>&1 || true
+    else
+        systemctl start libvirtd.service >/dev/null 2>&1 || true
+    fi
+else
+    # SysV fallback
+    invoke-rc.d libvirtd start >/dev/null 2>&1 || true
+fi
+
+echo "Setup complete. Log out and log back in to apply group membership for virt-manager."
+exit 0

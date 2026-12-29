@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove)
+        # No quitamos usuarios de grupos, ni tocamos servicios.
+        # Solo mostramos un aviso informativo.
+        echo "synex-virt-setup removed. Virtualization stack remains installed."
+        ;;
+    purge)
+        # Igual que remove, pero acá podrías limpiar configuraciones propias
+        # (este metapaquete no crea archivos propios).
+        echo "synex-virt-setup purged. User groups and libvirt remain unchanged."
+        ;;
+    upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+        # No hacemos nada en estos casos.
+        ;;
+    *)
+        echo "postrm called with unknown argument \`$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0
